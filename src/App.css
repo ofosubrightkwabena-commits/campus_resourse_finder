@@ -1,0 +1,77 @@
+:root {
+    --primary-blue: #1c7ed6;
+    --primary-green: #37b24d;
+    --text-gray: #0c0c0c;
+    --bg-light: #f9fafb;
+}
+
+.loader-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+/* .loader {
+    font-size: 150px;
+    font-weight: 900;
+    margin-bottom: 2rem;
+    letter-spacing: -0.05em;
+    text-align: center;
+    user-select: none;
+    animation: subtle-pulse 2s infinite ease-in-out;
+    animation-play-state: paused;
+}
+ */
+/* Responsive adjustment for larger screens (md:text-8xl) */
+@media (min-width: 768px) {
+    .loader-text {
+        font-size: 6rem;
+    }
+}
+
+.status-area {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.spin {
+    width: 3rem;
+    height: 3rem;
+    border-radius: 50%;
+    border: 4px solid var(--primary-green);
+    border-top-color: transparent;
+    animation: spin 15s;
+    animation-play-state: paused;
+}
+
+.status-text {
+    color: var(--text-gray);
+    font-weight: 500; /* font-medium */
+    font-size: 24px;
+}
+
+/* -------------------
+    Keyframe Animations
+    ------------------- */
+/* @keyframes subtle-pulse {
+    0% {
+        transform: scale(1);
+        opacity: 0.85;
+    }
+    50% {
+        transform: scale(1.03);
+        opacity: 1;
+        text-shadow: 0 0 10px rgba(28, 126, 214, 0.4);
+    }
+    100% {
+        transform: scale(1);
+        opacity: 0.85;
+    }
+}
+ */
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}

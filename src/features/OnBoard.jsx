@@ -5,26 +5,53 @@ import '/src/styles/OnBoard.css';
 
 function OnBoard(){
    let [state,setState] = useState(false);
-   const dropzonedef = useRef(null);
-   function handleMouseOver(){
-    dropzonedef.current.classList.add('dp');
+   /* let [dropImg,setDropImg] = useState(); */
+   const dropzoneref = useRef(null);
+   const inputRef = useRef(null);
+   
+   function handleDragEnter(event){
+    event.preventDefault();
+    dropzoneref.current.classList.add('dp');
     setState(true);
    }
-   function handleMouse(){
-    dropzonedef.current.classList.remove('dp');
+   function handleDragOver(event){
+    event.preventDefault();
+    setState(true);
+   }
+   function handleDragLeave(event){
+    event.preventDefault();
+    dropzoneref.current.classList.remove('dp');
     setState(false);
    }
 
    useEffect(()=>{
-
+    const allowedTypes = ['image/png','image/jpeg','image/jpg','image/pdf']; 
+    function validateImg(imgDetails){
+        if(!allowedTypes.includes(imgDetails.ftype)){
+            /* logging error to the console for now */
+            console.error("Invalid file type");
+        }
+    }
+    dropzoneref.current.addEventListener('drop',(event)=>{
+        event.preventDefault();
+        let dropedFile = event.dataTransfer.files[0];
+        let imgDetails = {
+            name: dropedFile.name,
+            size: dropedFile.size,
+            ftype: dropedFile.type
+        }
+        validateImg(imgDetails);
+    })
+    
    },[])
+
     return(
         <div id="container">
             <div id="instruction_1">
                 <h2>Image upload</h2>
                 <p id="accepted_formats">PNG, JPEG, JPG, PDF - up to 5kb per file</p>
             </div>
-            <div ref={dropzonedef} onMouseEnter={handleMouseOver} onMouseLeave={handleMouse} className="dropzone">
+            <div ref={dropzoneref} onDragOver={handleDragOver} onDragEnter={handleDragEnter} onDragLeave={handleDragLeave} className="dropzone">
                 
                 <div className={`svg ${state ? 'svgbg':''}`}>
                     <svg xmlns="http://www.w3.org/2000/svg" width="1.5em" height="1.5em" viewBox="0 0 48 48">
@@ -40,7 +67,7 @@ function OnBoard(){
                 </div>
                 <button type="button">Browse files</button>
                 <form action="">
-                    <input className='file_input' type="file" name="" id="" accept='image/png, image/jpeg, image/jpg, image/pdf' hidden={true} />
+                    <input ref={inputRef} className='file_input' type="file" name="" id="" accept='image/png, image/jpeg, image/jpg, image/pdf' hidden />
                 </form>
 
             </div>

@@ -72,9 +72,6 @@ function OnBoard(){
     }
     dropzone.addEventListener('drop',dragDropHandler);
 
-    console.log('Accepted Image:',acceptedImg);
-    console.log('Rejected Image:',rejectedImg);
-
     return ()=>{
         dropzone.removeEventListener('drop',dragDropHandler);
         dropzone.removeEventListener('dragenter',(event)=>{
@@ -94,7 +91,7 @@ function OnBoard(){
         })
     }
 
-   },[count,acceptedImg,rejectedImg])
+   },[count])
     return(
         <div id="container">
             <div id="instruction_1">

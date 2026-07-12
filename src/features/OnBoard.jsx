@@ -1,57 +1,107 @@
-import { useState } from 'react'
+import { useState } from 'react';
 import { useEffect } from 'react';
 import { useRef } from 'react';
 import '/src/styles/OnBoard.css';
 
 function OnBoard(){
    let [state,setState] = useState(false);
-   /* let [dropImg,setDropImg] = useState(); */
+   let [count,setCount] = useState(0);
+   let [acceptedImg,setAcceptedImg] = useState({});
+   let [rejectedImg,setRejectedImg] = useState({});
    const dropzoneref = useRef(null);
    const inputRef = useRef(null);
-   
-   function handleDragEnter(event){
-    event.preventDefault();
-    dropzoneref.current.classList.add('dp');
-    setState(true);
-   }
-   function handleDragOver(event){
-    event.preventDefault();
-    setState(true);
-   }
-   function handleDragLeave(event){
-    event.preventDefault();
-    dropzoneref.current.classList.remove('dp');
-    setState(false);
-   }
 
    useEffect(()=>{
-    const allowedTypes = ['image/png','image/jpeg','image/jpg','image/pdf']; 
-    function validateImg(imgDetails){
-        if(!allowedTypes.includes(imgDetails.ftype)){
-            /* logging error to the console for now */
-            console.error("Invalid file type");
+    let dropzone = dropzoneref.current;
+    dropzone.addEventListener('dragenter',(event)=>{
+        event.preventDefault();
+        dropzone.classList.add('dp');
+        setState(true);
+    })
+    dropzone.addEventListener('dragover',(event)=>{
+        event.preventDefault();
+        dropzone.classList.add('dp');
+        setState(true);
+    })
+    dropzone.addEventListener('dragleave',(event)=>{
+        event.preventDefault();
+        dropzone.classList.remove('dp');
+        setState(false);
+    })
+
+/*     const formatSize = (bytes) => {
+
+        const kb = bytes / 1024;
+
+        if (kb < 1024) {
+            return `${kb.toFixed(2)} KB`;
+        }
+
+        return `${(kb / 1024).toFixed(2)} MB`;
+    };
+ */
+
+    function validateFile(imgDetails){
+        const allowedTypes = ['image/png','image/jpg','image/jpeg','image/pdf'];
+        const maxSize = 1 * 1024 * 1024;
+        if(!allowedTypes.includes(imgDetails.type) && imgDetails.size > maxSize){
+            /* push error to UI console.log is just a test case*/
+            console.error('File format not accepted and File size should not exceed 1MB');
+            setRejectedImg(imgDetails);
+        }else if(!allowedTypes.includes(imgDetails.type)){
+            /* push error to UI */
+            console.error(`File format not accepted: ${imgDetails.type}`);
+            setRejectedImg(imgDetails);
+        }else if(imgDetails.size > maxSize){
+            /* push error to UI */
+            console.log('File size should not exceed 1MB')
+            setRejectedImg(imgDetails);
+        }else{
+            setAcceptedImg(imgDetails);
         }
     }
-    dropzoneref.current.addEventListener('drop',(event)=>{
-        event.preventDefault();
-        let dropedFile = event.dataTransfer.files[0];
-        let imgDetails = {
-            name: dropedFile.name,
-            size: dropedFile.size,
-            ftype: dropedFile.type
-        }
-        validateImg(imgDetails);
-    })
     
-   },[])
+    function dragDropHandler(event){
+        event.preventDefault();
+        setAcceptedImg(null);
+        setRejectedImg(null);
+        const droppedFile = event.dataTransfer.files[0];
+        console.log(droppedFile)
+        validateFile(droppedFile);
+        setCount(count + 1);
+    }
+    dropzone.addEventListener('drop',dragDropHandler);
 
+    console.log('Accepted Image:',acceptedImg);
+    console.log('Rejected Image:',rejectedImg);
+
+    return ()=>{
+        dropzone.removeEventListener('drop',dragDropHandler);
+        dropzone.removeEventListener('dragenter',(event)=>{
+            event.preventDefault();
+            dropzone.classList.add('dp');
+            setState(true);
+        })
+        dropzone.removeEventListener('dragover',(event)=>{
+            event.preventDefault();
+            dropzone.classList.add('dp');
+            setState(true);
+        })
+        dropzone.removeEventListener('dragleave',(event)=>{
+            event.preventDefault();
+            dropzone.classList.remove('dp');
+            setState(false);
+        })
+    }
+
+   },[count,acceptedImg,rejectedImg])
     return(
         <div id="container">
             <div id="instruction_1">
                 <h2>Image upload</h2>
                 <p id="accepted_formats">PNG, JPEG, JPG, PDF - up to 5kb per file</p>
             </div>
-            <div ref={dropzoneref} onDragOver={handleDragOver} onDragEnter={handleDragEnter} onDragLeave={handleDragLeave} className="dropzone">
+            <div ref={dropzoneref} className="dropzone">
                 
                 <div className={`svg ${state ? 'svgbg':''}`}>
                     <svg xmlns="http://www.w3.org/2000/svg" width="1.5em" height="1.5em" viewBox="0 0 48 48">

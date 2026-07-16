@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useEffect } from 'react';
 import { useRef } from 'react';
+import Preview from '../components/preview';
 import '/src/styles/OnBoard.css';
 
 function OnBoard(){
@@ -13,6 +14,9 @@ function OnBoard(){
 
    useEffect(()=>{
     let dropzone = dropzoneref.current;
+    let imgInp = inputRef.current;
+    let browseBtn = document.getElementById('browsebtn');
+
     dropzone.addEventListener('dragenter',(event)=>{
         event.preventDefault();
         dropzone.classList.add('dp');
@@ -29,6 +33,7 @@ function OnBoard(){
         setState(false);
     })
 
+    
 /*     const formatSize = (bytes) => {
 
         const kb = bytes / 1024;
@@ -57,6 +62,7 @@ function OnBoard(){
             console.log('File size should not exceed 1MB')
             setRejectedImg(imgDetails);
         }else{
+            console.log('file accepted');
             setAcceptedImg(imgDetails);
         }
     }
@@ -66,14 +72,31 @@ function OnBoard(){
         setAcceptedImg(null);
         setRejectedImg(null);
         const droppedFile = event.dataTransfer.files[0];
-        console.log(droppedFile)
+        console.log(droppedFile.name);
         validateFile(droppedFile);
         setCount(count + 1);
     }
     dropzone.addEventListener('drop',dragDropHandler);
 
+    /* Image input button section */
+    function handleBrowse(){
+        imgInp.click();
+    }
+    browseBtn.addEventListener('click',handleBrowse);
+    function imageInput(){
+        setAcceptedImg(null);
+        setRejectedImg(null);
+        const selectedFile = event.target.files[0];
+        console.log(selectedFile.name);
+        validateFile(selectedFile);
+        setCount(count + 1);
+    }
+    imgInp.addEventListener('change',imageInput);
+
     return ()=>{
         dropzone.removeEventListener('drop',dragDropHandler);
+        imgInp.removeEventListener('change',imageInput);
+        browseBtn.removeEventListener('click',handleBrowse);
         dropzone.removeEventListener('dragenter',(event)=>{
             event.preventDefault();
             dropzone.classList.add('dp');
@@ -93,6 +116,7 @@ function OnBoard(){
 
    },[count])
     return(
+        <>
         <div id="container">
             <div id="instruction_1">
                 <h2>Image upload</h2>
@@ -112,7 +136,7 @@ function OnBoard(){
                     <p id='instruction_2'>Drag & drop image here</p>
                     <p id="e">or</p>
                 </div>
-                <button type="button">Browse files</button>
+                <button type="button" id='browsebtn'>Browse files</button>
                 <form action="">
                     <input ref={inputRef} className='file_input' type="file" name="" id="" accept='image/png, image/jpeg, image/jpg, image/pdf' hidden />
                 </form>
@@ -120,6 +144,8 @@ function OnBoard(){
             </div>
             <button className='submit' type="button">Submit image</button>
         </div>
+        <Preview/>
+        </>
     )
 }
 export default OnBoard

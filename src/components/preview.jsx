@@ -3,18 +3,18 @@ function Preview({name,size,type}) {
   return (
     <div className="skeleton-card">
 
-      {/* Image placeholder */}
+      
       <div className="skeleton skeleton-image"></div>
 
-      {/* Content section */}
+      
       <div className="skeleton-content">
 
-        {/* Title placeholder */}
+        
         <div className="skeleton skeleton-name">
             {name}
         </div>
 
-        {/* Description placeholders */}
+        
         <div className="skeleton skeleton-size">
             {size}
         </div>
@@ -22,7 +22,7 @@ function Preview({name,size,type}) {
             {type}
         </div>
 
-        {/* Button placeholder */}
+        
         <div className="skeleton skeleton-valid"></div>
 
       </div>

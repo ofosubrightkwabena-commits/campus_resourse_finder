@@ -6,16 +6,28 @@ import '/src/styles/OnBoard.css';
 
 function OnBoard(){
    let [state,setState] = useState(false);
-   let [count,setCount] = useState(0);
-   let [acceptedImg,setAcceptedImg] = useState({});
-   let [rejectedImg,setRejectedImg] = useState({});
+   let [selectedImg,setSelectedImg] = useState({});
+   let [img_prev,setImg_Prev] = useState();
+   let [skeleton,setSkeleton] = useState();
+   let [content,setContent] = useState();
+   let [message,setMessage] = useState();
    const dropzoneref = useRef(null);
    const inputRef = useRef(null);
+
+    function formatSize(bytes){
+        const kb = bytes / 1024;
+        if (kb < 1024) {
+            return `${kb.toFixed(2)} KB`;
+        }
+        return `${(kb / 1024).toFixed(2)} MB`;
+    };
 
    useEffect(()=>{
     let dropzone = dropzoneref.current;
     let imgInp = inputRef.current;
     let browseBtn = document.getElementById('browsebtn');
+
+    /* DragEvents */
 
     dropzone.addEventListener('dragenter',(event)=>{
         event.preventDefault();
@@ -33,66 +45,87 @@ function OnBoard(){
         setState(false);
     })
 
-    
-/*     const formatSize = (bytes) => {
+    /* --------------------------------- */
 
-        const kb = bytes / 1024;
+    /* imagePreview object */
 
-        if (kb < 1024) {
-            return `${kb.toFixed(2)} KB`;
-        }
+    function objectUrl(details){
+        const imageURL = URL.createObjectURL(details);
+        setImg_Prev(imageURL)
+    }
 
-        return `${(kb / 1024).toFixed(2)} MB`;
-    };
- */
+    /* ----------------------------- */
+
+    function skeletonTimer(){
+        setSkeleton(true);
+        setContent(false);
+            setTimeout(()=>{
+                setSkeleton(false);
+                setContent(true);
+            },5000)
+    }
+
+    /* image file validation */
 
     function validateFile(imgDetails){
         const allowedTypes = ['image/png','image/jpg','image/jpeg','image/pdf'];
         const maxSize = 1 * 1024 * 1024;
         if(!allowedTypes.includes(imgDetails.type) && imgDetails.size > maxSize){
-            /* push error to UI console.log is just a test case*/
-            console.error('File format not accepted and File size should not exceed 1MB');
-            setRejectedImg(imgDetails);
+            setMessage("Rejected: Invalid file type, large file size");
+            setSelectedImg(imgDetails);
+            objectUrl(imgDetails);
+            skeletonTimer();
         }else if(!allowedTypes.includes(imgDetails.type)){
-            /* push error to UI */
-            console.error(`File format not accepted: ${imgDetails.type}`);
-            setRejectedImg(imgDetails);
+            setMessage("Rejected: Invalid file type");
+            setSelectedImg(imgDetails);
+            objectUrl(imgDetails);
+            skeletonTimer();
         }else if(imgDetails.size > maxSize){
-            /* push error to UI */
-            console.log('File size should not exceed 1MB')
-            setRejectedImg(imgDetails);
+            setMessage("Rejected: Large file size");
+            setSelectedImg(imgDetails);
+            objectUrl(imgDetails);
+            skeletonTimer();
         }else{
-            console.log('file accepted');
-            setAcceptedImg(imgDetails);
+            setMessage("Accepted File");
+            setSelectedImg(imgDetails);
+            objectUrl(imgDetails);
+            skeletonTimer();
         }
     }
+
+    /* --------------------------------------------- */
     
+    /* Drop Event Handler */
+
     function dragDropHandler(event){
         event.preventDefault();
-        setAcceptedImg(null);
-        setRejectedImg(null);
+        setSelectedImg(null);
+        /* setImg_Prev(null); */
         const droppedFile = event.dataTransfer.files[0];
-        console.log(droppedFile.name);
         validateFile(droppedFile);
-        setCount(count + 1);
     }
     dropzone.addEventListener('drop',dragDropHandler);
 
-    /* Image input button section */
+    /* ------------------------------------------------ */
+
+    /* File Brower Handler */
+
     function handleBrowse(){
         imgInp.click();
     }
     browseBtn.addEventListener('click',handleBrowse);
     function imageInput(){
-        setAcceptedImg(null);
-        setRejectedImg(null);
+        setSelectedImg(null);
+        /* setImg_Prev(null); */
         const selectedFile = event.target.files[0];
-        console.log(selectedFile.name);
         validateFile(selectedFile);
-        setCount(count + 1);
     }
     imgInp.addEventListener('change',imageInput);
 
+    /* ---------------------------------------------- */
+
+    /* useEffect CLEANUP  */
+    
     return ()=>{
         dropzone.removeEventListener('drop',dragDropHandler);
         imgInp.removeEventListener('change',imageInput);
@@ -112,9 +145,13 @@ function OnBoard(){
             dropzone.classList.remove('dp');
             setState(false);
         })
+        URL.revokeObjectURL(img_prev);
+        clearTimeout(()=>{
+                setSkeleton(false);
+            },3000)
     }
 
-   },[count])
+   },[img_prev])
     return(
         <>
         <div id="container">
@@ -144,7 +181,7 @@ function OnBoard(){
             </div>
             <button className='submit' type="button">Submit image</button>
         </div>
-        <Preview/>
+        <Preview name={selectedImg.name} size={formatSize(selectedImg.size)} type={selectedImg.type} imgPrev={img_prev} message={message} skeleton={skeleton} content={content}/>
         </>
     )
 }

@@ -99,13 +99,12 @@ body{
     color: white;
     border: none;
     border-radius: 5px;
-    box-shadow: 7px 7px 9px rgba(0, 0, 0, 0.411);
-    transition: 500ms ease;
+    cursor: pointer;
     
 }
-/* .active{
-    transform: scale(0.7);
-} */
+.dropzone button:active{
+    transform: scale(.97);
+}
 
 .submit{
     width: 150px;
